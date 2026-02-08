@@ -1,0 +1,10 @@
+confluent-kafka
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-pymongo
+opentelemetry-instrumentation-confluent-kafka
+opentelemetry-exporter-jaeger
+fastapi
+deprecated
+motor
+pydantic-settings

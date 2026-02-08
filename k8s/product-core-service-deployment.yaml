@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-core-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: product-core-service
+  template:
+    metadata:
+      labels:
+        app: product-core-service
+    spec:
+      containers:
+      - name: product-core-service
+        image: product-core-service:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MONGO_URI
+          value: "mongodb://mongodb:27017/products"
+        - name: REDIS_URI
+          value: "redis://redis:6379/0"
+        - name: JAEGER_HOST
+          value: "jaeger"
+        - name: JAEGER_PORT
+          value: "6831"
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10

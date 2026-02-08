@@ -1,0 +1,11 @@
+motor
+redis
+confluent-kafka
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-pymongo
+opentelemetry-instrumentation-redis
+opentelemetry-instrumentation-confluent-kafka
+opentelemetry-exporter-jaeger
+pydantic-settings
+deprecated

@@ -1,0 +1,90 @@
+services:
+  product-api-service:
+    build: ./product-api-service
+    ports:
+      - "8000:8000"
+    environment:
+      - CORE_SERVICE_URL=http://product-core-service:8000
+      - JWT_SECRET=changeme
+      - JAEGER_HOST=jaeger
+      - JAEGER_PORT=6831
+    depends_on:
+      - product-core-service
+      - jaeger
+  product-core-service:
+    build: ./product-core-service
+    ports:
+      - "8001:8000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/products
+      - REDIS_URI=redis://redis:6379/0
+      - JAEGER_HOST=jaeger
+      - JAEGER_PORT=6831
+    depends_on:
+      - mongodb
+      - redis
+      - jaeger
+  outbox-dispatcher:
+    build: ./outbox-dispatcher
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/products
+      - REDIS_URI=redis://redis:6379/0
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_TOPIC=product-events
+      - JAEGER_HOST=jaeger
+      - JAEGER_PORT=6831
+    depends_on:
+      - mongodb
+      - redis
+      - kafka
+      - jaeger
+    restart: on-failure
+  inventory-service:
+    build: ./inventory-service
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_TOPIC=product-events
+      - MONGO_URI=mongodb://mongodb:27017/products
+      - JAEGER_HOST=jaeger
+      - JAEGER_PORT=6831
+    depends_on:
+      - kafka
+      - jaeger
+  mongodb:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    command: [ "--replSet", "rs0", "--bind_ip_all" ]
+  redis:
+    image: redis:7.2
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+  kafka:
+    image: wurstmeister/kafka:latest
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_BROKER_ID=1
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
+      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
+      - KAFKA_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    depends_on:
+      - zookeeper
+  zookeeper:
+    image: zookeeper:latest
+    ports:
+      - "2181:2181"
+  jaeger:
+    image: jaegertracing/all-in-one:1.51
+    ports:
+      - "6831:6831/udp"
+      - "16686:16686"
+volumes:
+  mongo_data:
+  redis_data:

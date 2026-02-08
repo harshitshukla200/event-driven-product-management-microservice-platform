@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-api-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: product-api-service
+  template:
+    metadata:
+      labels:
+        app: product-api-service
+    spec:
+      containers:
+      - name: product-api-service
+        image: product-api-service:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: CORE_SERVICE_URL
+          value: "http://product-core-service:8000"
+        - name: JWT_SECRET
+          value: "changeme"
+        - name: JAEGER_HOST
+          value: "jaeger"
+        - name: JAEGER_PORT
+          value: "6831"
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-api-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: product-api-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000

@@ -1,0 +1,12 @@
+# JaegerExporter dependency
+deprecated
+fastapi
+uvicorn[standard]
+httpx
+pyjwt
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-httpx
+opentelemetry-exporter-jaeger
+pydantic-settings

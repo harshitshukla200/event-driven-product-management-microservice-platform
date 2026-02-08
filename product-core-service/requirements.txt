@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+motor
+redis
+pydantic
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-redis
+opentelemetry-instrumentation-pymongo
+opentelemetry-exporter-jaeger
+pydantic-settings
+deprecated
