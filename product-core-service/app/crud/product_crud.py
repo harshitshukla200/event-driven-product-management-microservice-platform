@@ -15,9 +15,16 @@ async def create_product(product: Product, session: AsyncIOMotorClientSession):
     doc = product.dict(exclude_unset=True)
     result = await products_collection.insert_one(doc, session=session)
     product_id = str(result.inserted_id)
+    
+    # Create event payload (remove _id if present)
+    event_payload = doc.copy()
+    if "_id" in event_payload:
+        del event_payload["_id"]
+    event_payload["id"] = product_id
+    
     event = {
         "type": "ProductCreated",
-        "payload": json.dumps({"id": product_id, **doc}),
+        "payload": json.dumps(event_payload),
         "published": False
     }
     await outbox_collection.insert_one(event, session=session)
